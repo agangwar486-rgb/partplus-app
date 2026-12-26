@@ -26,7 +26,9 @@ The scaffold, JSON storage, and core inventory, billing, and khata APIs are impl
 - `/api/invoices` supports listing and checkout. Checkout accepts `items` with `partId` and `quantity`, optional `discountBps` where 100 basis points equals 1%, and optional `amountPaid` in paise. Omitting `amountPaid` records full payment. Supply `customerId` for any unpaid balance. Retrieve a bill at `/api/invoices/:id`.
 - `/api/customers` lists customers and accepts a `name` and optional `phone` to create one. `/api/customers/:id/khata` returns the balance and history. POST an `amount` in paise and an optional `note` to `/api/customers/:id/khata/payments`.
 
-The dashboard at `/` implements POS checkout and printing, inventory management, and customer creation and repayment. The summary counts inventory units and low-stock SKUs. Sales are the gross value of invoices issued on the current India Standard Time date. The POS and print view present GST as an intra-state CGST/SGST split, allocating any odd paise to SGST to match the stored invoice total. Checkout idempotency, deployment, and CI remain future work.
+The dashboard at `/` implements POS checkout and printing, inventory management, and customer creation and repayment. The summary counts inventory units and low-stock SKUs. Sales are the gross value of invoices issued on the current India Standard Time date. The POS and print view present GST as an intra-state CGST/SGST split, allocating any odd paise to SGST to match the stored invoice total. The browser and server use the same line-total calculation. Inventory updates can include the originally displayed stock quantity to reject edits that would overwrite a concurrent stock change.
+
+Regression tests cover rejected checkouts, discount and GST rounding, repayments, low-stock thresholds, and database recovery. README.md documents local setup, tests, and data backup and restore. GitHub Actions installs dependencies and runs the suite on pushes and pull requests. Checkout idempotency and hosted deployment remain future work.
 
 ## Eight lifecycle stages
 
@@ -37,4 +39,4 @@ The dashboard at `/` implements POS checkout and printing, inventory management,
 5. **Customer khata** — Add customer lookup, credit sales, repayments, balances, and ledger history. Verify a credit sale commits the invoice, stock changes, and ledger charge together.
 6. **Integration and release checks** — Exercise stock intake, checkout, credit, repayment, and print flows. Verify keyboard access, validation, and behavior with existing data. Run the full suite with `node --test`.
 7. **Deployment and operations** — Choose a single-instance deployment with persistent writable storage. Document startup, access controls, backup, and restore. Smoke-test the deployment and verify data survives a restart.
-8. **CI automation** — Configure CI to install locked dependencies with `npm ci` and run `node --test` on pushes and pull requests. Keep runtime data and credentials out of CI and gate any deployment automation on passing checks.
+8. **CI automation** — Configure CI to run `npm install` and `npm test` on pushes and pull requests. Keep runtime data and credentials out of CI and gate any deployment automation on passing checks.

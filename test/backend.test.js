@@ -58,6 +58,16 @@ test('inventory CRUD, concurrent checkout, GST, and khata repayment', { timeout:
     items: [{ partId: id, quantity: 1 }],
     customerId: 'customer-1', discountBps: 1250, amountPaid: 1200
   }
+  for (const invalidOrder of [
+    { ...order, items: [{ partId: id, quantity: -1 }] },
+    { ...order, discountBps: -1 },
+    { ...order, discountBps: 10001 }
+  ]) {
+    assert.equal((await call('/invoices', 'POST', invalidOrder)).status, 400)
+  }
+  assert.equal((await call('/inventory/' + id)).data.stockQuantity, 1)
+  assert.equal((await call('/invoices')).data.length, 0)
+  assert.equal((await call('/customers/customer-1/khata')).data.balance, 0)
   const checkouts = await Promise.all([
     call('/invoices', 'POST', order),
     call('/invoices', 'POST', order)
@@ -70,9 +80,14 @@ test('inventory CRUD, concurrent checkout, GST, and khata repayment', { timeout:
   )
   assert.deepEqual((await call('/invoices/' + invoice.id)).data, invoice)
   assert.equal((await call('/invoices')).data.length, 1)
+  assert.equal((await call('/invoices', 'POST', order)).status, 409)
+  assert.equal((await call('/inventory/' + id, 'PUT', {
+    ...input, stockQuantity: 1, expectedStockQuantity: 1
+  })).status, 409)
   const khata = '/customers/customer-1/khata'
   assert.equal((await call(khata)).data.balance, 10001)
   assert.equal((await call(khata + '/payments', 'POST', { amount: 10002 })).status, 409)
+  assert.equal((await call(khata)).data.entries.length, 1)
   assert.equal((await call(khata + '/payments', 'POST', { amount: 4000 })).data.balance, 6001)
   assert.equal((await call('/inventory/' + id, 'DELETE')).status, 204)
   assert.equal((await call('/inventory/' + id)).status, 404)

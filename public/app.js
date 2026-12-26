@@ -1,12 +1,20 @@
+import { calculateLine, isLowStock, splitGst } from './shop-rules.js'
+
 const $ = selector => document.querySelector(selector)
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 const day = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' })
 const dateTime = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'
 })
-const formatMoney = paise => money.format(Number(paise) / 100)
+function formatMoney(paise) {
+  const value = BigInt(paise)
+  const magnitude = value < 0n ? -value : value
+  const rupees = magnitude / 100n
+  const fraction = String(magnitude % 100n).padStart(2, '0')
+  const signed = value < 0n ? (rupees ? -rupees : -0) : rupees
+  return money.formatToParts(signed).map(part => part.type === 'fraction' ? fraction : part.value).join('')
+}
 const formatDate = timestamp => dateTime.format(new Date(timestamp))
-const lowStock = part => part.stockQuantity <= part.lowStockThreshold
 const cart = new Map()
 const checkout = $('#checkout')
 const editor = $('#editor')
@@ -46,7 +54,11 @@ async function api(path, method = 'GET', body) {
   })
   if (response.status === 204) return
   const data = await response.json()
-  if (!response.ok) throw new Error(data.error || 'Request failed')
+  if (!response.ok) {
+    const error = new Error(data.error || 'Request failed')
+    error.status = response.status
+    throw error
+  }
   return data
 }
 
@@ -77,8 +89,8 @@ function khataPath(id) {
 function render() {
   const today = day.format(new Date())
   $('#today').textContent = today
-  $('#stock-total').textContent = state.parts.reduce((sum, part) => sum + part.stockQuantity, 0).toLocaleString('en-IN')
-  $('#low-total').textContent = state.parts.filter(lowStock).length
+  $('#stock-total').textContent = state.parts.reduce((sum, part) => sum + BigInt(part.stockQuantity), 0n).toLocaleString('en-IN')
+  $('#low-total').textContent = state.parts.filter(isLowStock).length
   $('#sales-total').textContent = formatMoney(state.invoices
     .filter(invoice => day.format(new Date(invoice.issuedAt)) === today)
     .reduce((sum, invoice) => sum + BigInt(invoice.total), 0n))
@@ -169,7 +181,7 @@ function renderCart() {
 }
 
 function minorUnits(value) {
-  if (!/^\d+(?:\.\d{0,2})?$/.test(value)) return NaN
+  if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) return NaN
   const [whole, fraction = ''] = value.split('.')
   const amount = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'))
   return amount <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(amount) : NaN
@@ -187,25 +199,17 @@ function estimate() {
     const part = state.parts.find(entry => entry.id === id)
     const quantity = Number(value)
     if (!part || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > part.stockQuantity) return null
-    const subtotal = BigInt(part.sellingPrice) * BigInt(quantity)
-    const discount = (subtotal * BigInt(discountBps) + 5000n) / 10000n
-    const taxable = subtotal - discount
-    const gst = (taxable * BigInt(part.gstRate) + 50n) / 100n
-    sums.subtotal += subtotal
-    sums.discount += discount
-    sums.taxable += taxable
-    sums.gst += gst
-    sums.total += taxable + gst
+    const line = calculateLine(part.sellingPrice, quantity, discountBps, part.gstRate)
+    for (const key of Object.keys(sums)) sums[key] += line[key]
   }
   return sums
 }
 
 function fillTotals(list, sums, extras = []) {
-  const gst = BigInt(sums.gst)
-  const cgst = gst / 2n
+  const { cgst, sgst } = splitGst(sums.gst)
   const entries = [
     ['Subtotal', sums.subtotal], ['Discount', -sums.discount], ['Taxable value', sums.taxable],
-    ['CGST', cgst], ['SGST', gst - cgst], ['Total', sums.total, 'grand'], ...extras
+    ['CGST', cgst], ['SGST', sgst], ['Total', sums.total, 'grand'], ...extras
   ]
   list.replaceChildren()
   for (const [label, amount, className] of entries) {
@@ -248,7 +252,7 @@ function renderInventory() {
   const rows = $('#inventory-rows')
   const filter = $('#stock-filter').value
   const parts = state.parts.filter(part => matches(part, $('#inventory-search').value)
-    && (filter === 'all' || (filter === 'low' ? lowStock(part) : part.stockQuantity === 0)))
+    && (filter === 'all' || (filter === 'low' ? isLowStock(part) : part.stockQuantity === 0)))
   rows.replaceChildren()
   for (const part of parts) {
     const row = element('tr')
@@ -256,8 +260,8 @@ function renderInventory() {
     name.append(element('strong', part.name), element('small', part.sku))
     const stock = element('div')
     stock.append(element('span', part.stockQuantity + ' units',
-      'badge' + (part.stockQuantity === 0 ? ' out' : lowStock(part) ? ' low' : '')))
-    if (lowStock(part)) stock.append(element('small', part.stockQuantity ? 'Low stock' : 'Out of stock'))
+      'badge' + (part.stockQuantity === 0 ? ' out' : isLowStock(part) ? ' low' : '')))
+    if (isLowStock(part)) stock.append(element('small', part.stockQuantity ? 'Low stock' : 'Out of stock'))
     const actions = element('div', undefined, 'actions')
     actions.append(button('Edit', () => partEditor(part)), button('Delete', () => deletePart(part), 'danger'))
     cells(row, [name, part.hsnCode + ' / ' + part.gstRate + '%', formatMoney(part.buyingPrice),
@@ -360,6 +364,7 @@ function partEditor(part) {
       if (!Number.isSafeInteger(body[key])) throw new Error('Enter prices in rupees with up to two decimal places.')
     }
     for (const key of ['gstRate', 'stockQuantity', 'lowStockThreshold']) body[key] = Number(body[key])
+    if (part) body.expectedStockQuantity = part.stockQuantity
     await api(part ? '/inventory/' + encodeURIComponent(part.id) : '/inventory', part ? 'PUT' : 'POST', body)
     return part ? 'Part updated.' : 'Part added.'
   })
@@ -432,6 +437,7 @@ checkout.addEventListener('submit', async event => {
   if (issuing || !cart.size || !estimate()) return
   const credit = checkout.elements.payment.value === 'credit'
   issuing = true
+  $('#billing').inert = true
   renderTotals()
   try {
     const invoice = await api('/invoices', 'POST', {
@@ -451,6 +457,7 @@ checkout.addEventListener('submit', async event => {
     await refresh()
   } finally {
     issuing = false
+    $('#billing').inert = false
     renderTotals()
   }
 })
@@ -471,6 +478,7 @@ editorForm.addEventListener('submit', async event => {
   } catch (error) {
     errorBox.textContent = error.message
     errorBox.hidden = false
+    if (error.status === 409) await refresh()
   } finally {
     submit.disabled = false
     editor.querySelector('.dismiss').disabled = false
