@@ -24,7 +24,7 @@ npm start
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). On first startup, the app creates `data/db.json` with five sample parts and two sample customers. Set `PORT` to change the port or `PARTPULSE_DB_PATH` to use a different writable database location.
 
-The app binds to loopback by default and has no user authentication. Use a single process per database file. For a local backup, stop the app and copy `data/db.json` to a safe location. To restore, stop the app, replace the database file with that backup, then restart. The runtime database is Git-ignored.
+The app listens on all IPv4 interfaces by default so a cloud host can reach it. For local-only use, set `HOST=127.0.0.1`. The app has no user authentication. Use a single process per database file. For a local backup, stop the app and copy `data/db.json` to a safe location. To restore, stop the app, replace the database file with that backup, then restart. The runtime database is Git-ignored.
 
 ## Billing conventions
 

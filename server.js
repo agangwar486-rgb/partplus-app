@@ -75,8 +75,8 @@ app.use((error, req, res, next) => {
 })
 
 await store.initialize()
-const host = process.env.HOST ?? '127.0.0.1'
-const port = Number(process.env.PORT ?? 3000)
+const host = process.env.HOST || '0.0.0.0'
+const port = Number(process.env.PORT || 3000)
 const server = app.listen(port, host)
 server.on('listening', () => console.log('PartPulse listening on http://' + host + ':' + server.address().port))
 server.on('error', error => {

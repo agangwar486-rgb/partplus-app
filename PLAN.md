@@ -20,7 +20,7 @@ The backend uses INR and stores amounts as integer paise. It assigns sequential 
 
 ## Backend progress
 
-The scaffold, JSON storage, and core inventory, billing, and khata APIs are implemented. The local database starts with five parts and two customers. The ignored `data/db.json` is initialized from the tracked `data/seed.json` when missing. The server binds to loopback by default.
+The scaffold, JSON storage, and core inventory, billing, and khata APIs are implemented. The local database starts with five parts and two customers. The ignored `data/db.json` is initialized from the tracked `data/seed.json` when missing. The server defaults to `0.0.0.0:3000` and accepts `HOST` and `PORT` overrides for local and hosted environments.
 
 - `/api/inventory` supports listing and creation. `/api/inventory/:id` supports retrieval, full replacement, and archival. Part prices are in paise.
 - `/api/invoices` supports listing and checkout. Checkout accepts `items` with `partId` and `quantity`, optional `discountBps` where 100 basis points equals 1%, and optional `amountPaid` in paise. Omitting `amountPaid` records full payment. Supply `customerId` for any unpaid balance. Retrieve a bill at `/api/invoices/:id`.
