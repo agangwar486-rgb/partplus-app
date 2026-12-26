@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "parts": [
+    {
+      "id": "part-1",
+      "sku": "OIL-10W40-1L",
+      "name": "Engine Oil 10W-40 (1 L)",
+      "hsnCode": "27101980",
+      "gstRate": 18,
+      "buyingPrice": 29000,
+      "sellingPrice": 39000,
+      "stockQuantity": 24,
+      "lowStockThreshold": 6,
+      "active": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "part-2",
+      "sku": "BP-SWIFT-F",
+      "name": "Front Brake Pads (Swift)",
+      "hsnCode": "87083000",
+      "gstRate": 28,
+      "buyingPrice": 85000,
+      "sellingPrice": 119000,
+      "stockQuantity": 8,
+      "lowStockThreshold": 3,
+      "active": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "part-3",
+      "sku": "AF-WAGONR",
+      "name": "Engine Air Filter (WagonR)",
+      "hsnCode": "84213100",
+      "gstRate": 18,
+      "buyingPrice": 18000,
+      "sellingPrice": 27500,
+      "stockQuantity": 12,
+      "lowStockThreshold": 4,
+      "active": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "part-4",
+      "sku": "SP-NGK-CR7",
+      "name": "Spark Plug CR7HSA",
+      "hsnCode": "85111000",
+      "gstRate": 28,
+      "buyingPrice": 9500,
+      "sellingPrice": 14500,
+      "stockQuantity": 30,
+      "lowStockThreshold": 8,
+      "active": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "part-5",
+      "sku": "CS-SPL-100",
+      "name": "Chain Sprocket Kit (Splendor 100)",
+      "hsnCode": "87141090",
+      "gstRate": 28,
+      "buyingPrice": 76000,
+      "sellingPrice": 105000,
+      "stockQuantity": 3,
+      "lowStockThreshold": 4,
+      "active": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "customers": [
+    {
+      "id": "customer-1",
+      "name": "Amit Patil",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "customer-2",
+      "name": "Priya Sharma",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "invoices": [],
+  "ledger": [],
+  "stockMovements": [
+    {
+      "id": "opening-1",
+      "partId": "part-1",
+      "quantity": 24,
+      "reason": "opening stock",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "opening-2",
+      "partId": "part-2",
+      "quantity": 8,
+      "reason": "opening stock",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "opening-3",
+      "partId": "part-3",
+      "quantity": 12,
+      "reason": "opening stock",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "opening-4",
+      "partId": "part-4",
+      "quantity": 30,
+      "reason": "opening stock",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "opening-5",
+      "partId": "part-5",
+      "quantity": 3,
+      "reason": "opening stock",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

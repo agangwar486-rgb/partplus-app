@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213a">
+  <title>PartPulse | Shop Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#billing"><span class="brand-mark" aria-hidden="true">↗</span> PartPulse</a>
+    <nav aria-label="Shop tools">
+      <a href="#billing" aria-current="page"><span aria-hidden="true">▤</span> Quick Billing</a>
+      <a href="#inventory"><span aria-hidden="true">▦</span> Inventory &amp; Low-Stock</a>
+      <a href="#khata"><span aria-hidden="true">▣</span> Customer Khata</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-header"><h1>Shop dashboard</h1><time id="today"></time></header>
+    <div id="status" class="notice" role="status" hidden></div>
+    <button id="retry" class="secondary" type="button" hidden>Retry loading</button>
+    <dl class="metrics" aria-label="Shop summary">
+      <div><dt>Total parts in stock</dt><dd id="stock-total">—</dd><small>Units on hand</small></div>
+      <div><dt>Low-stock alerts</dt><dd id="low-total">—</dd><small>At or below threshold</small></div>
+      <div><dt>Today's sales</dt><dd id="sales-total">—</dd><small>Invoices issued today</small></div>
+      <div><dt>Pending customer khata</dt><dd id="credit-total">—</dd><small>Outstanding balance</small></div>
+    </dl>
+
+    <section id="billing" aria-labelledby="billing-title">
+      <header class="section-header"><h2 id="billing-title">Quick Billing</h2></header>
+      <div class="billing-grid">
+        <div class="card">
+          <h3>Part catalogue</h3>
+          <label>Search parts<input id="pos-search" type="search" placeholder="Search by name, SKU or HSN"></label>
+          <ul id="catalogue" class="catalogue"></ul>
+        </div>
+        <form id="checkout" class="card">
+          <h3>Current bill</h3>
+          <div id="cart" class="cart"></div>
+          <div class="form-grid">
+            <label>Discount (%)<input name="discount" type="number" min="0" max="100" step="0.01" value="0"></label>
+            <label>Payment status<select name="payment"><option value="paid">Paid</option><option value="credit">Udhaar / Khata</option></select></label>
+          </div>
+          <label id="bill-customer" hidden>Customer<select name="customer"></select></label>
+          <dl id="totals" class="totals"></dl>
+          <p class="hint">CGST and SGST preview assumes a local (intra-state) sale.</p>
+          <button type="submit" class="primary wide" disabled>Generate invoice</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="inventory" aria-labelledby="inventory-title" hidden>
+      <header class="section-header"><h2 id="inventory-title">Inventory &amp; Low-Stock</h2><button id="add-part" class="primary" disabled>Add part</button></header>
+      <div class="card">
+        <div class="toolbar">
+          <label>Search inventory<input id="inventory-search" type="search" placeholder="Search by name, SKU or HSN"></label>
+          <label>Stock status<select id="stock-filter"><option value="all">All parts</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></label>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Parts inventory">
+          <table><thead><tr><th scope="col">Part</th><th scope="col">HSN / GST</th><th scope="col">Buying price</th><th scope="col">Selling price</th><th scope="col">Stock</th><th scope="col">Actions</th></tr></thead><tbody id="inventory-rows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="khata" aria-labelledby="khata-title" hidden>
+      <header class="section-header"><h2 id="khata-title">Customer Khata</h2><button id="add-customer" class="primary" disabled>Add customer</button></header>
+      <div class="billing-grid">
+        <div class="card"><h3>Customers</h3><ul id="customers" class="catalogue"></ul></div>
+        <div class="card" id="ledger"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="section-header"><h2 id="editor-title"></h2><button type="button" class="secondary dismiss">Close</button></div>
+      <div id="editor-fields" class="form-grid"></div>
+      <p id="editor-error" class="error" role="alert" hidden></p>
+      <button id="editor-submit" type="submit" class="primary">Save</button>
+    </form>
+  </dialog>
+
+  <dialog id="invoice" class="invoice-dialog" aria-labelledby="invoice-title">
+    <article id="receipt"></article>
+    <div class="dialog-actions"><button type="button" class="secondary dismiss">Close</button><button type="button" id="print" class="primary">Print invoice</button></div>
+  </dialog>
+</body>
+</html>
