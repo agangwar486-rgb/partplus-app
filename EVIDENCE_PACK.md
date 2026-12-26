@@ -14,8 +14,8 @@ The table links to verbatim prompt text in the appendix. Multiple stages shared 
 | Build/Implement | [P2](#p2--scaffold-and-core-backend), [P3](#p3--dashboard-and-pos) | `server.js`, `lib/{store,billing,inventory,khata,validation}.js`, `public/{index.html,styles.css,app.js}`, `PLAN.md` | `c6d8a3f` | Built server-authoritative POS, inventory CRUD, and khata. Checked customer creation, a discounted credit sale, invoice rendering, repayment, and the low-stock filter in the browser. |
 | Test | [P2](#p2--scaffold-and-core-backend), [P3](#p3--dashboard-and-pos), [P4](#p4--tests-hardening-documentation-and-ci) | `test/{backend,shop-rules,store}.test.js` | `c6d8a3f`, `4d58975` | Used isolated databases and asserted HTTP responses, monetary values, and persisted state. Five tests passed locally after hardening. |
 | Debug & Refine | [P4](#p4--tests-hardening-documentation-and-ci) | `lib/{billing,inventory,store}.js`, `public/{app,shop-rules}.js`, `test/`, `README.md`, `PLAN.md` | `4d58975` | Shared pricing rules, protected against stale stock edits, preserved paise precision, and checked that failed writes leave the database intact. |
-| Deploy | [P5](#p5--local-startup-and-github-delivery), [P6](#p6--cloud-port-binding-and-evidence-update) | Git remote and upstream metadata, `server.js`, `README.md`, `PLAN.md`, `EVIDENCE_PACK.md` | `4d58975` was verified on `origin/main`. The binding update is in the commit that adds P6. | Confirmed localhost startup, verified the GitHub branch SHA, and set a cloud-compatible default listener. Render deployment is unverified. |
-| Automate | [P4](#p4--tests-hardening-documentation-and-ci) | `.github/workflows/ci.yml`, `package.json`, `README.md`, `PLAN.md` | `4d58975` for CI, `c6d8a3f` for npm scripts | Configured the same test command for local development and for each GitHub push and pull request. |
+| Deploy | [P5](#p5--local-startup-and-github-delivery), [P6](#p6--cloud-port-binding-and-evidence-update), [P7](#p7--live-deployment-and-ci-verification) | Git remote and upstream metadata, `server.js`, `README.md`, `PLAN.md`, `EVIDENCE_PACK.md` | `4d58975` was verified on `origin/main`. Commit `939a499` updates the listener. | Confirmed localhost startup and verified the public Render dashboard with an HTTP 200 response. |
+| Automate | [P4](#p4--tests-hardening-documentation-and-ci), [P7](#p7--live-deployment-and-ci-verification) | `.github/workflows/ci.yml`, `package.json`, `README.md`, `PLAN.md`, `EVIDENCE_PACK.md` | `4d58975` for CI, `c6d8a3f` for npm scripts, and `939a499` for the verified run | Configured the same test command for local development and for each GitHub push and pull request, then confirmed a successful hosted run. |
 
 ### Commit references
 
@@ -40,13 +40,11 @@ Run `npm test` from the repository root. It invokes `node --test` with `node:ass
 
 ## GitHub CI and Render delivery
 
-[The CI workflow](.github/workflows/ci.yml) runs on `push` and `pull_request`. It checks out the source on Ubuntu, sets up Node.js 24 with npm caching, then runs `npm install` and `npm test`. The verified push placed the workflow on GitHub. A hosted CI run result was unavailable for this pack. [GitHub Actions](https://github.com/agangwar486-rgb/partplus-app/actions)
+[The CI workflow](.github/workflows/ci.yml) runs on `push` and `pull_request`. It checks out the source on Ubuntu, sets up Node.js 24 with npm caching, then runs `npm install` and `npm test`. GitHub reported **success** for the `main` run at commit `939a49937cb0d4963ed089aa81b7e10815df22ac` on December 26, 2026. [Verified GitHub Actions run](https://github.com/agangwar486-rgb/partplus-app/actions/runs/51985882670)
 
-The app was started locally with `npm start` at `http://127.0.0.1:3000`. The GitHub remote was confirmed at commit `4d58975` after the initial push. The available workflow, Git history, and conversation contain no Render service URL, deploy log, or recorded deployed commit. A live Render deployment and the CI-to-Render handoff therefore remain unverified.
+The app was started locally with `npm start` at `http://127.0.0.1:3000`. The GitHub remote was confirmed at commit `4d58975` after the initial push. The public Render service returned **HTTP 200** and served the PartPulse shop dashboard on December 26, 2026. This verifies the live service. The deployed commit and the Render setting that gates deployment on CI remain unverified. [Live PartPulse dashboard](https://partplus-app.onrender.com)
 
 For a Render handoff, connect the GitHub repository to a Node web service on `main` and use `npm install` to build and `npm start` to start it. Express now defaults to `0.0.0.0:3000` and honors an injected `PORT` or explicit `HOST`. Configure `PARTPULSE_DB_PATH` on a persistent writable disk and keep one writer. Use Render's **After CI Checks Pass** setting to gate live delivery on the GitHub checks. The app has no built-in authentication, so an internet-facing service handling real shop data requires access controls. [Render Express setup](https://render.com/docs/deploy-node-express-app) · [Render CI-gated deploys](https://render.com/docs/deploys#integrating-with-ci) · [Render persistent disks](https://render.com/docs/disks)
-
-For submission verification, attach a successful Actions run link and the Render service URL and deploy event for the same commit SHA once those records are available.
 
 ## Prompt appendix
 
@@ -126,4 +124,10 @@ I completed the GitHub sign-in. Please verify that main was pushed to agangwar48
 
 ~~~text
 Fix `server.js` so the Express server binds to `process.env.HOST || '0.0.0.0'` (instead of `127.0.0.1`) on `process.env.PORT || 3000` so cloud hosts like Render can detect the open port. Also create `EVIDENCE_PACK.md` in the root documenting all 8 lifecycle stages, prompts used, files created, tests, CI automation, and `GPT-5.2` model discipline. Verify `npm test` passes, commit both changes to `main`, and push to `origin` (`git push origin main`).
+~~~
+
+### P7 — Live deployment and CI verification
+
+~~~text
+Update EVIDENCE_PACK.md and README.md with our verified live Render URL [https://partplus-app.onrender.com](https://partplus-app.onrender.com) mark deployment and CI as verified, commit to main, and push to origin.
 ~~~

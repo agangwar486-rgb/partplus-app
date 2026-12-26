@@ -2,6 +2,8 @@
 
 PartPulse gives small Indian auto-parts and retail shops one place to bill sales, track stock, and manage customer khata (credit balances). Checkout updates inventory and records any unpaid amount against the customer in one operation.
 
+**Live deployment:** [PartPulse on Render](https://partplus-app.onrender.com) returned HTTP 200 and served the PartPulse dashboard on December 26, 2026.
+
 ## Features
 
 - **Dashboard** with stock on hand, low-stock alerts, today's invoice sales, and outstanding customer credit.
@@ -37,3 +39,5 @@ npm test
 ```
 
 The suite uses Node's built-in test runner and assertions. HTTP tests start an isolated server on a temporary loopback port and use a temporary database. GitHub Actions installs dependencies and runs the same suite on every push and pull request.
+
+**Verified CI:** The `main` workflow passed for commit `939a499`. [Successful GitHub Actions run](https://github.com/agangwar486-rgb/partplus-app/actions/runs/51985882670)
